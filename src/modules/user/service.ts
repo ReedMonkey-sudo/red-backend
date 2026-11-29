@@ -247,11 +247,10 @@ const updateProfile = async (input: updateProfileType, id: number) => {
 
 const remove = async (id: number) => {
   try {
-    // Check if admin exists
-    const admin = await Model.find({ id });
+    const user = await Model.find({ id });
 
-    if (!admin) {
-      throwNotFoundError("Admin");
+    if (!user) {
+      throwNotFoundError("User");
     }
 
     // Delete user

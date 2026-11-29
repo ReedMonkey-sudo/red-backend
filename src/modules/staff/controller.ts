@@ -26,27 +26,6 @@ const remove = async (req: IAuthRequest) =>
 
 const login = async (req: Request) => Service.login(req.body);
 
-const getOwnProfile = async (req: IAuthRequest) => {
-  if (req.user.role !== "staff") {
-    throwErrorOnValidation("A staff bearer token is required");
-  }
-  return Service.getOwnProfile(req.user.id);
-};
-
-const updateOwnProfile = async (req: IAuthRequest) => {
-  if (req.user.role !== "staff") {
-    throwErrorOnValidation("A staff bearer token is required");
-  }
-  return Service.updateOwnProfile(req.user.id, req.body);
-};
-
-const changeOwnPassword = async (req: IAuthRequest) => {
-  if (req.user.role !== "staff") {
-    throwErrorOnValidation("A staff bearer token is required");
-  }
-  return Service.changeOwnPassword(req.user.id, req.body);
-};
-
 export default {
   get,
   getById,
@@ -54,7 +33,4 @@ export default {
   update,
   remove,
   login,
-  getOwnProfile,
-  updateOwnProfile,
-  changeOwnPassword,
 };

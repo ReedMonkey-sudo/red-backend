@@ -1,11 +1,19 @@
 import type { IAuthRequest } from "@/routes/index";
 import Service from "./service";
-import logger from "@/config/logger";
 import {
   buildUserPhotoPath,
 } from "@/utils/cloudinary";
 import { processAndUploadToCloudinary } from "@/utils/processAndUploadToCloudinary";
 import { normalizePhone } from "@/utils/helper";
+import { throwErrorOnValidation } from "@/utils/error";
+
+const getId = (value: string): number => {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1) {
+    throwErrorOnValidation("A valid user ID is required");
+  }
+  return id;
+};
 
 const get = async (req: IAuthRequest) => {
   try {
@@ -28,6 +36,9 @@ const profile = async (req: IAuthRequest) => {
     throw err;
   }
 };
+
+const findUserById = async (req: IAuthRequest) =>
+  Service.find({ id: getId(req.params.id) });
 
 const findUserByPhone = async (req: IAuthRequest) => {
   try {
@@ -86,6 +97,10 @@ const changePassword = async (req: IAuthRequest) => {
 const updateProfile = async (req: IAuthRequest) => {
   try {
     const { user, body } = req;
+    const userId = req.params?.id ? getId(req.params.id) : user?.id;
+    if (!userId) {
+      throwErrorOnValidation("A valid user ID is required");
+    }
 
     const fileFields = req.files as
       | {
@@ -105,7 +120,7 @@ const updateProfile = async (req: IAuthRequest) => {
         throw new Error("Profile photo must be smaller than 5 MB");
       }
       const { folder, publicId } = buildUserPhotoPath(
-        user!.id,
+        userId,
         "photo",
         Date.now(),
       );
@@ -124,7 +139,7 @@ const updateProfile = async (req: IAuthRequest) => {
         throw new Error("Legal photo must be smaller than 5 MB");
       }
       const { folder, publicId } = buildUserPhotoPath(
-        user!.id,
+        userId,
         "legal",
         Date.now(),
       );
@@ -136,21 +151,15 @@ const updateProfile = async (req: IAuthRequest) => {
       });
       body.legalPhoto = result.url;
     }
-    const data = await Service.updateProfile(body, user?.id);
+    const data = await Service.updateProfile(body, userId);
     return data;
   } catch (err: any) {
     throw err;
   }
 };
 
-const deleteModule = async (req: Request) => {
-  try {
-    logger.info("This is the deletemodule");
-    logger.info("Deleting module %s", req);
-  } catch (err) {
-    throw "Validation error ";
-  }
-};
+const deleteModule = async (req: IAuthRequest) =>
+  Service.remove(getId(req.params.id));
 export const resetForgetPasswordGenerateToken = async (req: Request) => {
   try {
     const { email }: any = req.body;
@@ -188,6 +197,7 @@ export default {
   changePassword,
   updateProfile,
   profile,
+  findUserById,
   deleteModule,
   resetPassword,
   findUserByPhone,

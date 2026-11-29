@@ -74,15 +74,6 @@ class Staff {
     return result ?? null;
   }
 
-  static async findByIdWithPassword(id: number): Promise<StaffRecord | null> {
-    const [result] = await db
-      .select(Repository.authSelectQuery)
-      .from(staff)
-      .where(eq(staff.id, id))
-      .limit(1);
-    return result ?? null;
-  }
-
   static async findByEmailWithPassword(email: string): Promise<StaffRecord | null> {
     const [result] = await db
       .select(Repository.authSelectQuery)

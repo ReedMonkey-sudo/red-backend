@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  changeOwnPasswordSchema,
   createStaffSchema,
-  updateOwnProfileSchema,
   updateStaffSchema,
 } from "../validators";
 
@@ -28,32 +26,15 @@ describe("staff validators", () => {
     }
   });
 
-  it("allows nullable admin updates but rejects an empty update", () => {
+  it("allows admin updates to employment and account fields", () => {
     expect(
       updateStaffSchema.safeParse({
         alternativePhone: null,
         employmentStatus: "on_leave",
+        accountStatus: false,
+        role: "admin",
       }).success,
     ).toBe(true);
     expect(updateStaffSchema.safeParse({}).success).toBe(false);
-  });
-
-  it("limits self-service updates to profile fields", () => {
-    expect(
-      updateOwnProfileSchema.safeParse({ address: "Main Street" }).success,
-    ).toBe(true);
-    expect(updateOwnProfileSchema.safeParse({ role: "admin" }).success).toBe(
-      false,
-    );
-  });
-
-  it("requires the password confirmation to match", () => {
-    expect(
-      changeOwnPasswordSchema.safeParse({
-        currentPassword: "old-password",
-        newPassword: "new-password",
-        confirmPassword: "different-password",
-      }).success,
-    ).toBe(false);
   });
 });

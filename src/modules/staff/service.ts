@@ -5,14 +5,11 @@ import Token from "@/utils/token";
 import Model from "./model";
 import Resource from "./resource";
 import {
-  changeOwnPasswordSchema,
   createStaffSchema,
   loginStaffSchema,
-  updateOwnProfileSchema,
   updateStaffSchema,
   type CreateStaffInput,
   type LoginStaffInput,
-  type UpdateOwnProfileInput,
   type UpdateStaffInput,
 } from "./validators";
 
@@ -122,66 +119,6 @@ const login = async (input: LoginStaffInput) => {
   };
 };
 
-const getOwnProfile = async (id: number) => {
-  const staff = await Model.findById(id);
-  if (!staff) return throwNotFoundError("Staff member");
-  if (!staff.accountStatus) throwErrorOnValidation("Staff account is inactive");
-  return Resource.toJson(staff);
-};
-
-const updateOwnProfile = async (id: number, input: UpdateOwnProfileInput) => {
-  const result = updateOwnProfileSchema.safeParse(input);
-  const data = result.success
-    ? result.data
-    : throwErrorOnValidation(result.error);
-
-  const current = await Model.findById(id);
-  if (!current) throwNotFoundError("Staff member");
-  if (!current.accountStatus) throwErrorOnValidation("Staff account is inactive");
-
-  const [duplicateEmail, duplicatePhone] = await Promise.all([
-    data.email && data.email !== current.email
-      ? Model.findByEmail(data.email)
-      : null,
-    data.phone && data.phone !== current.phone
-      ? Model.findByPhone(data.phone)
-      : null,
-  ]);
-  if (duplicateEmail) throwErrorOnValidation("Staff email already exists");
-  if (duplicatePhone) throwErrorOnValidation("Staff phone number already exists");
-
-  const updated = await Model.update(data, id);
-  if (!updated) throwNotFoundError("Staff member");
-  return Resource.toJson(updated);
-};
-
-const changeOwnPassword = async (
-  id: number,
-  input: { currentPassword: string; newPassword: string; confirmPassword: string },
-) => {
-  const result = changeOwnPasswordSchema.safeParse(input);
-  const data = result.success
-    ? result.data
-    : throwErrorOnValidation(result.error);
-
-  const staff = await Model.findByIdWithPassword(id);
-  if (!staff) throwNotFoundError("Staff member");
-  if (!staff.accountStatus) throwErrorOnValidation("Staff account is inactive");
-
-  const passwordValid = await comparePassword(
-    data.currentPassword,
-    staff.password,
-  );
-  if (!passwordValid) throwErrorOnValidation("Current password is incorrect");
-
-  const updated = await Model.update(
-    { password: await hashPassword(data.newPassword) },
-    id,
-  );
-  if (!updated) throwNotFoundError("Staff member");
-  return { message: "Password updated successfully" };
-};
-
 export default {
   list,
   getById,
@@ -189,7 +126,4 @@ export default {
   update,
   remove,
   login,
-  getOwnProfile,
-  updateOwnProfile,
-  changeOwnPassword,
 };

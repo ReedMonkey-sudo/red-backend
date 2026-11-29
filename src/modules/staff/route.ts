@@ -8,27 +8,6 @@ const routes = [
   },
   {
     method: "get",
-    controller: Controller.getOwnProfile,
-    path: "staff/me",
-    authorization: true,
-    authCheckType: ["staff"],
-  },
-  {
-    method: "patch",
-    controller: Controller.updateOwnProfile,
-    path: "staff/me",
-    authorization: true,
-    authCheckType: ["staff"],
-  },
-  {
-    method: "patch",
-    controller: Controller.changeOwnPassword,
-    path: "staff/me/password",
-    authorization: true,
-    authCheckType: ["staff"],
-  },
-  {
-    method: "get",
     controller: Controller.get,
     path: "staff",
     authorization: true,
