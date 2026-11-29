@@ -1,9 +1,9 @@
-// import { pool } from "./config/db/index";
+import { pool } from "./config/db/index";
 import server from "./config/server";
 import { type Request, type Response } from "express";
 
 import env from "./config/env";
-import routeInit from "./routes/index";
+// import routeInit from "./routes/index";
 import logger from "./config/logger";
 import errorHandler from "./middlewares/errorHandler";
 // import "@/config/scheduler";
@@ -11,13 +11,13 @@ import errorHandler from "./middlewares/errorHandler";
 
 const startServer = async () => {
   try {
-    // Database connection is temporarily disabled while removed modules are restored.
-    // const client = await pool.connect();
-    // client.release();
-    // logger.info("✅ Database connected");
+    // Connect to database
+    const client = await pool.connect();
+    client.release();
+    logger.info("✅ Database connected");
 
-    // Initialize routes
-    await routeInit(server);
+    // Route initialization is temporarily disabled while removed modules are restored.
+    // await routeInit(server);
 
     // 404 handler for /api routes
     server.use("/api", (req: Request, res: Response) => {

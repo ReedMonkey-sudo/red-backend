@@ -6,9 +6,8 @@ import {
   integer,
   varchar,
   text,
-  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
-import { family } from "@/modules/family/schema";
+// import { family } from "@/modules/family/schema";
 const tableName = "user";
 
 const attributes = {
@@ -32,7 +31,8 @@ const attributes = {
   address: varchar("address", { length: 255 }),
   dob: date("date_of_birth"),
   zip: varchar("zip", { length: 20 }),
-  familyId: integer("family_id").references((): AnyPgColumn => family.id, { onDelete: "set null" }),
+  familyId: integer("family_id"),
+  // familyId: integer("family_id").references((): AnyPgColumn => family.id, { onDelete: "set null" }),
   relation: varchar("relation", { length: 50 }),
   foodPreference: varchar("food_preference", { length: 100 }),
   legalPhoto: text("legal_photo"),
