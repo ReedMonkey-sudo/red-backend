@@ -35,11 +35,10 @@ const checkAuthentication = async (request: any, allowTo: string[], silent = fal
 
     let user = decoded;
     if (decoded.role === "user") {
-      const userdb = await UserService.find({ id: decoded.id });
-      user = {
-        ...decoded,
-        familyId: userdb?.familyId
-      };
+      const userData = await UserService.find({ id: decoded.id });
+      if (userData) {
+        user = { ...decoded, ...userData };
+      }
     }
 
     if (Array.isArray(allowTo) && allowTo.length) {

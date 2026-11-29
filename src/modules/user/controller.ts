@@ -151,18 +151,6 @@ const deleteModule = async (req: Request) => {
     throw "Validation error ";
   }
 };
-const tokenRegistration = async (req: IAuthRequest) => {
-  try {
-    const userId = req.user.id;
-    const tokenregistration = await Service.userTokenregistration(req.body, userId);
-    return tokenregistration;
-
-
-  } catch (err) {
-    throw err;
-  }
-}
-
 export const resetForgetPasswordGenerateToken = async (req: Request) => {
   try {
     const { email }: any = req.body;
@@ -194,7 +182,6 @@ export const resetForgetPasswordChange = async (req: Request) => {
 };
 
 export default {
-  tokenRegistration,
   login,
   create,
   get,

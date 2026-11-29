@@ -9,7 +9,6 @@ import {
 } from "./validators";
 import crypto from "crypto";
 import { role } from "@/constant";
-import z from "zod";
 import logger from "@/config/logger";
 import Model from "./model";
 import type { UserColumn } from "./resource";
@@ -31,11 +30,11 @@ const list = async (params: any) => {
 
 const create = async (input: createUserType) => {
   try {
-    const { error, success } = await z.safeParseAsync(validationSchema, input);
-    if (!success) {
-      throwErrorOnValidation(error);
-    }
-    const { email, password, phone } = input;
+    const result = await validationSchema.safeParseAsync(input);
+    const validatedInput = result.success
+      ? result.data
+      : throwErrorOnValidation(result.error);
+    const { email, password, phone } = validatedInput;
     const [duplicatePhone, duplicateEmail] = await Promise.all([
       phone ? Model.find({ phone }) : null,
       email ? Model.find({ email }) : null,
@@ -57,7 +56,7 @@ const create = async (input: createUserType) => {
       );
     }
     const hashedPw = await hashPassword(password ?? `${Date.now()}`);
-    const user = await Model.create(input, hashedPw);
+    const user = await Model.create(validatedInput, hashedPw);
     if (!user) {
       throw Error("Failed to create user");
     }
@@ -65,7 +64,6 @@ const create = async (input: createUserType) => {
       id: user!.id,
       email: user!.email,
       role: role.user,
-      familyId: user.familyId == 0 ? undefined : user.familyId,
     };
     const token = await Token.sign(tokenPayload, "30d");
     const jsonData = Resource.toJson(user as any);
@@ -105,7 +103,6 @@ const login = async (input: loginType) => {
       id: user!.id,
       role: role.user,
       email: user!.email,
-      familyId: user?.familyId == 0 ? undefined : user?.familyId,
     };
     const token = await Token.sign(tokenPayload, "30d");
 
@@ -195,7 +192,6 @@ const resetPassword = async (
       id: user!.id,
       role: role.user,
       email: user!.email,
-      familyId: user?.familyId == 0 ? undefined : user?.familyId,
     };
     const token = await Token.sign(tokenPayload, "30d");
     console.log("the user with the information was", user);
@@ -279,12 +275,10 @@ const UserGeneratorWithPhoneOrEmail = async ({
   fullName,
   email,
   phone,
-  relation,
 }: {
   fullName: string;
   email: string | undefined;
   phone: string;
-  relation: string;
 }) => {
   const randomPassword = crypto.randomBytes(8).toString("hex");
   const placeholderEmail =
@@ -293,11 +287,9 @@ const UserGeneratorWithPhoneOrEmail = async ({
   const placeholderPhone = phone || `+977${Date.now()}`;
 
   const user = await create({
-    dob: new Date(),
     username: fullName,
     email: placeholderEmail,
     password: randomPassword,
-    relation: relation,
     phone: placeholderPhone,
   });
   if (!user || user.id == undefined)
@@ -317,11 +309,9 @@ const createPlanningMemberUser = async ({
   const placeholderPhone = phoneNumber || `+977${Date.now()}`;
 
   const user = await create({
-    dob: new Date(),
     username: userName,
     email: placeholderEmail,
     password: randomPassword,
-    relation: "Planning Committee",
     phone: placeholderPhone,
   });
   if (!user || user.id == undefined)
@@ -337,19 +327,6 @@ const findByPhone = async (phone: string) => {
     return null;
   }
 };
-const userTokenregistration = async ({
-  deviceToken
-}: any, userId: number) => {
-  try {
-    const userValue = await Model.update({
-      deviceToken: deviceToken
-    }, userId); return userValue;
-  } catch (err) {
-    throw err;
-
-  }
-
-}
 const resetForgetPasswordGenerateToken = async ({ email }: { email: string }) => {
   try {
     if (!email) {
@@ -461,7 +438,6 @@ const resetForgetPasswordChange = async ({
       id: updated.id,
       role: role.user,
       email: updated.email,
-      familyId: updated.familyId == 0 ? undefined : updated.familyId,
     };
     const authToken = await Token.sign(tokenPayload, "30d");
     return { token: authToken, user: Resource.toJson(updated as any) };
@@ -479,7 +455,6 @@ export default {
   findByPhone,
   login,
   // logout,
-  userTokenregistration,
   find,
   changePassword,
   updateProfile,

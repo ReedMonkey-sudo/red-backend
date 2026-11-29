@@ -1,25 +1,49 @@
 export interface UserColumn {
   id: number;
   username: string;
-  dob: string | null | Date | undefined;
-  email: string | null;
-  city: string | null;
-  zip: string | null;
-  address: string | null;
-  legalPhoto: string | null;
-  deviceToken: string | undefined | null;
-  photo: string | null;
-  familyId: number | null;
-  relation: string | null;
-  foodPreference: string | null;
-  country: string | null;
-  facebookUrl: string | null;
-  instagramUrl: string | null;
-  twitterUrl: string | null;
-  tiktokUrl: string | null;
-  linkedinUrl: string | null;
-  location: string | null;
+  email: string;
   phone: string;
+  dateOfBirth: string | null;
+  gender: string | null;
+  nationality: string | null;
+  location: string | null;
+  country: string | null;
+  city: string | null;
+  address: string | null;
+  photo: string | null;
+  legalPhoto: string | null;
+  fatherName: string | null;
+  fatherOccupation: string | null;
+  fatherContact: string | null;
+  motherName: string | null;
+  motherOccupation: string | null;
+  motherContact: string | null;
+  guardianName: string | null;
+  guardianOccupation: string | null;
+  guardianContact: string | null;
+  maritalStatus: string | null;
+  annualFamilyIncome: string | null;
+  incomeCurrency: string | null;
+  sponsorName: string | null;
+  sponsorRelationship: string | null;
+  sponsorOccupation: string | null;
+  sponsorAnnualIncome: string | null;
+  highestEducation: string | null;
+  institutionName: string | null;
+  educationBoard: string | null;
+  graduationYear: number | null;
+  academicPercentage: string | null;
+  academicGpa: string | null;
+  firstChoiceCountry: string | null;
+  secondChoiceCountry: string | null;
+  thirdChoiceCountry: string | null;
+  preferredCourse: string | null;
+  secondPreferredCourse: string | null;
+  preferredStudyLevel: string | null;
+  preferredIntake: string | null;
+  estimatedBudget: string | null;
+  budgetCurrency: string | null;
+  accountStatus: boolean | null;
   isActivated: boolean;
   createdAt: Date | null;
   updatedAt: Date | null;
@@ -29,26 +53,50 @@ class Resource {
     const data: Partial<UserColumn> = {
       id: user.id,
       username: user.username,
-      phone: user.phone,
       email: user.email,
+      phone: user.phone,
+      dateOfBirth: user.dateOfBirth,
+      gender: user.gender,
+      nationality: user.nationality,
       location: user.location,
-      facebookUrl: user.facebookUrl,
-      instagramUrl: user.instagramUrl,
-      twitterUrl: user.twitterUrl,
-      tiktokUrl: user.tiktokUrl,
-      linkedinUrl: user.linkedinUrl,
-      photo: user.photo,
-      isActivated: user.isActivated,
-      deviceToken: user.deviceToken,
       country: user.country,
       city: user.city,
       address: user.address,
-      zip: user.zip,
-      familyId: user.familyId,
-      relation: user.relation,
-      foodPreference: user.foodPreference,
+      photo: user.photo,
       legalPhoto: user.legalPhoto,
-      dob: user.dob,
+      fatherName: user.fatherName,
+      fatherOccupation: user.fatherOccupation,
+      fatherContact: user.fatherContact,
+      motherName: user.motherName,
+      motherOccupation: user.motherOccupation,
+      motherContact: user.motherContact,
+      guardianName: user.guardianName,
+      guardianOccupation: user.guardianOccupation,
+      guardianContact: user.guardianContact,
+      maritalStatus: user.maritalStatus,
+      annualFamilyIncome: user.annualFamilyIncome,
+      incomeCurrency: user.incomeCurrency,
+      sponsorName: user.sponsorName,
+      sponsorRelationship: user.sponsorRelationship,
+      sponsorOccupation: user.sponsorOccupation,
+      sponsorAnnualIncome: user.sponsorAnnualIncome,
+      highestEducation: user.highestEducation,
+      institutionName: user.institutionName,
+      educationBoard: user.educationBoard,
+      graduationYear: user.graduationYear,
+      academicPercentage: user.academicPercentage,
+      academicGpa: user.academicGpa,
+      firstChoiceCountry: user.firstChoiceCountry,
+      secondChoiceCountry: user.secondChoiceCountry,
+      thirdChoiceCountry: user.thirdChoiceCountry,
+      preferredCourse: user.preferredCourse,
+      secondPreferredCourse: user.secondPreferredCourse,
+      preferredStudyLevel: user.preferredStudyLevel,
+      preferredIntake: user.preferredIntake,
+      estimatedBudget: user.estimatedBudget,
+      budgetCurrency: user.budgetCurrency,
+      accountStatus: user.accountStatus,
+      isActivated: user.isActivated,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };

@@ -38,12 +38,6 @@ const routes = [
   },
   {
     method: "post",
-    controller: Controller.tokenRegistration,
-    path: "user/token-register",
-    authorization: true
-  },
-  {
-    method: "post",
     controller: Controller.resetPassword,
     path: "user/resetPassword",
   },

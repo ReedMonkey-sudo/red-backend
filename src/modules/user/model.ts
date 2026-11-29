@@ -2,34 +2,32 @@ import db from "@/config/db/index";
 import users from "./schema";
 import type { UserColumn } from "./resource";
 import Repository from "./repository";
-import { sql, not, eq, or } from "drizzle-orm";
-import { user } from "@/config/db/schema";
+import { sql, not, eq, or, type SQL } from "drizzle-orm";
 
 class User {
-
-  private static toDobString(value: unknown): string | undefined {
-    if (value === undefined || value === null || value === "") return undefined;
+  private static toDateString(
+    value: string | Date | null | undefined,
+  ): string | null | undefined {
+    if (value === null) return null;
+    if (value === undefined || value === "") return undefined;
     if (value instanceof Date) return value.toISOString().split("T")[0];
-    if (typeof value === "string") return value;
-    return undefined;
+    return value.includes("T") ? value.split("T")[0] : value;
   }
 
   static async findAllAndCount(params: any) {
     const { page, limit, email, phone } = params;
-    let conditions = []
+    const conditions: SQL[] = [];
     if (email) {
-      conditions.push(eq(user.email, email))
+      conditions.push(eq(users.email, email));
     }
     if (phone) {
-      conditions.push(eq(user.phone, phone));
+      conditions.push(eq(users.phone, phone));
     }
     const offset = (page - 1) * limit;
-    const result = conditions ? await db.select(Repository.selectQuery).from(user).where(or(...conditions)).limit(limit).offset(offset) : await db
-      .select(Repository.selectQuery as any)
+    const result = await db
+      .select(Repository.selectQuery)
       .from(users)
-      .where(
-        not(eq(users.id, 1))
-      )
+      .where(conditions.length ? or(...conditions) : not(eq(users.id, 1)))
       .limit(limit)
       .offset(offset);
 
@@ -46,20 +44,18 @@ class User {
   }
   static async findAllInvitation(params: any) {
     const { page, limit, email, phone } = params;
-    let conditions = []
+    const conditions: SQL[] = [];
     if (email) {
-      conditions.push(eq(user.email, email))
+      conditions.push(eq(users.email, email));
     }
     if (phone) {
-      conditions.push(eq(user.phone, phone));
+      conditions.push(eq(users.phone, phone));
     }
     const offset = (page - 1) * limit;
-    const result = conditions ? await db.select(Repository.selectQuery).from(user).where(or(...conditions)).limit(limit).offset(offset) : await db
+    const result = await db
       .select(Repository.selectQuery)
       .from(users)
-      .where(
-        not(eq(users.id, 1))
-      )
+      .where(conditions.length ? or(...conditions) : not(eq(users.id, 1)))
       .limit(limit)
       .offset(offset);
 
@@ -79,10 +75,9 @@ class User {
   static async create(params: Partial<UserColumn>, password: string) {
     const insertParams: any = {
       ...params,
-      dob: User.toDobString(params.dob) ?? new Date().toISOString().split("T")[0],
+      dateOfBirth: User.toDateString(params.dateOfBirth),
       phone: params.phone ?? `+977${Date.now()}`,
       password,
-      relation: params.relation ?? "Default relation"
     };
 
 
@@ -136,10 +131,10 @@ class User {
       ...params,
     };
 
-    if ("dob" in updatedParams) {
-      const normalizedDob = User.toDobString(updatedParams.dob);
-      if (normalizedDob !== undefined) updatedParams.dob = normalizedDob;
-      else delete updatedParams.dob;
+    if ("dateOfBirth" in updatedParams) {
+      const normalizedDate = User.toDateString(updatedParams.dateOfBirth);
+      if (normalizedDate !== undefined) updatedParams.dateOfBirth = normalizedDate;
+      else delete updatedParams.dateOfBirth;
     }
 
     const result: any = await db
