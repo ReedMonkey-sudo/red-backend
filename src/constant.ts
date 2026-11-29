@@ -1,3 +1,4 @@
+import { pgEnum } from "drizzle-orm/pg-core/columns/enum";
 import path from "path";
 
 export const imageValidationExtensions = [
@@ -31,3 +32,21 @@ export const role = {
   staff: "staff",
   
 };
+
+export const staffRoleEnum = pgEnum("staff_role", [
+  "super_admin",
+  "admin",
+  "consultant",
+  "documentation_officer",
+  "visa_officer",
+  "accountant",
+  "receptionist",
+  "marketing_officer",
+]);
+
+export const employmentStatusEnum = pgEnum("employment_status", [
+  "active",
+  "inactive",
+  "on_leave",
+  "terminated",
+]);

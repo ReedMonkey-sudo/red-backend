@@ -8,6 +8,7 @@ interface RouteModule {
 }
 export const routeConfig = [
   "admin",
+  "staff",
   "review",
   "businesses",
   "businesses/vendorcategory",
