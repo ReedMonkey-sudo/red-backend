@@ -1,0 +1,64 @@
+{
+  "info": {
+    "name": "Vendor Category API",
+    "description": "Postman collection for admin-curated vendor category GET endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "List all vendor categories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vendor-category",
+          "host": ["{{baseUrl}}"],
+          "path": ["vendor-category"]
+        }
+      }
+    },
+    {
+      "name": "Get vendor category by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vendor-category/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["vendor-category", ":id"]
+        }
+      }
+    },
+    {
+      "name": "Get parent (top-level) categories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vendor-category/parents",
+          "host": ["{{baseUrl}}"],
+          "path": ["vendor-category", "parents"]
+        }
+      }
+    },
+    {
+      "name": "Get subcategories by parent ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vendor-category/:parentId/subcategories",
+          "host": ["{{baseUrl}}"],
+          "path": ["vendor-category", ":parentId", "subcategories"]
+        }
+      }
+    }
+  ]
+}

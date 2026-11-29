@@ -24,3 +24,10 @@ export const videoValidationExtensions = [
   "x-msvideo",
   "x-matroska",
 ];
+
+export const role = {
+  user: "user",
+  admin: "admin",
+  staff: "staff",
+  
+};
