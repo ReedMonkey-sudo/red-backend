@@ -90,7 +90,7 @@ const routes = [
     controller: Controller.deleteModule,
     path: "user/:id",
     authorization: true,
-    authCheckType: ["admin"],
+    authCheckType: ["admin", "staff"],
   },
   {
     method: "post",
